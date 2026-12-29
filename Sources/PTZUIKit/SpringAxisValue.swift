@@ -17,10 +17,11 @@ public struct SpringAxisValue: Equatable, Sendable {
     /// Applies a deadzone and remaps the remaining travel to 0...1.
     public static func normalized(displacement: Double, travel: Double, deadzone: Double = 0) -> SpringAxisValue {
         let clampedDeadzone = min(max(deadzone, 0), 0.99)
-        guard travel > 0, abs(displacement) > clampedDeadzone else { return .zero }
-        let usableTravel = travel - clampedDeadzone * travel
+        let deadzoneTravel = clampedDeadzone * travel
+        guard travel > 0, abs(displacement) > deadzoneTravel else { return .zero }
+        let usableTravel = travel - deadzoneTravel
         guard usableTravel > 0 else { return .zero }
-        let magnitude = min(1, (abs(displacement) - clampedDeadzone * travel) / usableTravel)
+        let magnitude = min(1, max(0, (abs(displacement) - deadzoneTravel) / usableTravel))
         return SpringAxisValue(displacement < 0 ? -magnitude : magnitude)
     }
 }

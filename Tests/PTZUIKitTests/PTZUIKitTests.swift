@@ -63,6 +63,11 @@ struct SpringAxisTests {
         #expect(SpringAxisValue(2) == SpringAxisValue(1))
         #expect(SpringAxisValue(-2) == SpringAxisValue(-1))
         #expect(SpringAxisValue.normalized(displacement: 0, travel: 100, deadzone: 0.1) == .zero)
+        #expect(SpringAxisValue.normalized(displacement: 5, travel: 100, deadzone: 0.1) == .zero)
+        #expect(SpringAxisValue.normalized(displacement: -5, travel: 100, deadzone: 0.1) == .zero)
+        let justOutside = SpringAxisValue.normalized(displacement: 11, travel: 100, deadzone: 0.1)
+        #expect(justOutside.value > 0)
+        #expect(abs(justOutside.value - 1.0 / 90.0) < 0.0001)
         let value = SpringAxisValue.normalized(displacement: 55, travel: 100, deadzone: 0.1)
         #expect(abs(value.value - 0.5) < 0.0001)
     }
