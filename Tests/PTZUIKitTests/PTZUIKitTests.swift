@@ -137,3 +137,45 @@ struct AbsolutePadTests {
         #expect(state.target == start)
     }
 }
+
+@Suite("Accessibility and hit areas")
+@MainActor
+struct AccessibilityTests {
+    @Test("Controls expose configurable VoiceOver names")
+    func voiceOverNames() {
+        let joystick = JoystickVectorView(
+            accessibilityLabel: "Camera joystick"
+        ) { _ in }
+        #expect(joystick.configuredAccessibilityLabel == "Camera joystick")
+
+        let axis = SpringAxisView(
+            accessibilityLabel: "Camera zoom"
+        ) { _ in }
+        #expect(axis.configuredAccessibilityLabel == "Camera zoom")
+
+        let pad = AbsolutePadView(
+            target: .constant(.center),
+            accessibilityLabel: "Camera absolute target"
+        ) { _ in }
+        #expect(pad.configuredAccessibilityLabel == "Camera absolute target")
+    }
+
+    @Test("Controls keep sufficient hit areas")
+    func hitAreas() {
+        let joystick = JoystickVectorView { _ in }
+        #expect(joystick.hitAreaSize.width >= 44)
+        #expect(joystick.hitAreaSize.height >= 44)
+
+        let horizontalAxis = SpringAxisView(orientation: .horizontal) { _ in }
+        #expect(horizontalAxis.hitAreaSize.width >= 44)
+        #expect(horizontalAxis.hitAreaSize.height >= 44)
+
+        let verticalAxis = SpringAxisView(orientation: .vertical) { _ in }
+        #expect(verticalAxis.hitAreaSize.width >= 44)
+        #expect(verticalAxis.hitAreaSize.height >= 44)
+
+        let pad = AbsolutePadView(target: .constant(.center)) { _ in }
+        #expect(pad.hitAreaSize.width >= 44)
+        #expect(pad.hitAreaSize.height >= 44)
+    }
+}

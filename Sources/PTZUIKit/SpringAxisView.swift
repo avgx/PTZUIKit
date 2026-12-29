@@ -13,9 +13,9 @@ public struct SpringAxisView: View {
     private let geometry: SpringAxisGeometry
     private let tint: Color
     private let trackColor: Color
+    private let valueBinding: Binding<SpringAxisValue>?
     private let onEvent: (PtzControlEvent<SpringAxisValue>) -> Void
 
-    @State private var displacement: CGFloat = 0
     @State private var interaction = SpringAxisGestureState()
 
     public init(
@@ -29,6 +29,7 @@ public struct SpringAxisView: View {
         deadzone: Double = 0.08,
         tint: Color = .accentColor,
         trackColor: Color = .secondary.opacity(0.35),
+        value: Binding<SpringAxisValue>? = nil,
         onEvent: @escaping (PtzControlEvent<SpringAxisValue>) -> Void
     ) {
         self.orientation = orientation
@@ -45,6 +46,7 @@ public struct SpringAxisView: View {
         )
         self.tint = tint
         self.trackColor = trackColor
+        self.valueBinding = value
         self.onEvent = onEvent
     }
 
@@ -102,15 +104,11 @@ public struct SpringAxisView: View {
                     if !interaction.isActive {
                         emit(interaction.began())
                     }
-                    let displacement = geometry.clampedDisplacement(
-                        x: Double(value.translation.width),
-                        y: Double(value.translation.height)
-                    )
-                    self.displacement = CGFloat(displacement)
                     let axisValue = geometry.value(
                         x: Double(value.translation.width),
                         y: Double(value.translation.height)
                     )
+                    valueBinding?.wrappedValue = axisValue
                     emit(interaction.changed(axisValue))
                 }
                 .onEnded { _ in
@@ -124,21 +122,33 @@ public struct SpringAxisView: View {
         }
     }
 
+    private var displayedValue: SpringAxisValue {
+        valueBinding?.wrappedValue ?? interaction.value
+    }
+
     private var knobOffset: CGSize {
-        orientation == .horizontal
-            ? CGSize(width: displacement, height: 0)
-            : CGSize(width: 0, height: -displacement)
+        let displacement = displayedValue.value * geometry.travelRadius
+        let offset = geometry.offset(for: displacement)
+        return CGSize(width: CGFloat(offset.x), height: CGFloat(offset.y))
     }
 
     private var accessibilityValue: String {
-        String(format: "%.2f", interaction.value.value)
+        String(format: "%.2f", displayedValue.value)
+    }
+
+    var configuredAccessibilityLabel: String {
+        accessibilityLabel
+    }
+
+    var hitAreaSize: CGSize {
+        orientation == .horizontal
+            ? CGSize(width: length, height: thickness)
+            : CGSize(width: thickness, height: length)
     }
 
     private func finish(phase: PtzControlPhase) {
         let event = phase == .cancelled ? interaction.cancelled() : interaction.ended()
-        withAnimation(.easeOut(duration: 0.18)) {
-            displacement = 0
-        }
+        valueBinding?.wrappedValue = .zero
         emit(event)
     }
 

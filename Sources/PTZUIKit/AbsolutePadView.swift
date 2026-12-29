@@ -123,6 +123,14 @@ public struct AbsolutePadView: View {
         String(format: "%.2f, %.2f", target.x, target.y)
     }
 
+    var configuredAccessibilityLabel: String {
+        accessibilityLabel
+    }
+
+    var hitAreaSize: CGSize {
+        CGSize(width: size, height: size)
+    }
+
     private func finishCancelled() {
         let event = interaction.cancelled()
         target = event.value

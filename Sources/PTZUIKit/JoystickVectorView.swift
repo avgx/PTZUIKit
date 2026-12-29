@@ -104,6 +104,14 @@ public struct JoystickVectorView: View {
         String(format: "%.2f, %.2f", interaction.vector.x, interaction.vector.y)
     }
 
+    var configuredAccessibilityLabel: String {
+        accessibilityLabel
+    }
+
+    var hitAreaSize: CGSize {
+        CGSize(width: size, height: size)
+    }
+
     private func finish(phase: PtzControlPhase) {
         let event = phase == .cancelled ? interaction.cancelled() : interaction.ended()
         withAnimation(.easeOut(duration: 0.18)) {
